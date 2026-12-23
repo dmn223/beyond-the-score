@@ -3,14 +3,14 @@ export const BRAND = 'Victrix Media';
 export const CONTACT_EMAIL = '';
 import { categories, categoryName, folderEntries, folderPath, inFolder } from './archive-tree.mjs';
 export { categories, categoryName };
+import { articlePhotos } from './photos.mjs';
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
 export const formatDate = date => new Intl.DateTimeFormat('ro-RO', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(date + 'T12:00:00Z'));
-export function normalizePosts(posts) {
+export function normalizePosts(posts, projectRoot = process.cwd()) {
   return posts.filter(p => !p.draft).map(p => {
     if (!folderEntries.has(folderPath(p))) throw new Error('Director necunoscut pentru articolul ' + p.slug + ': ' + folderPath(p));
     return ({
-    ...p, folder: p.folder || '', competition: p.competition || '', image: p.image || '',
-    imageAlt: p.imageAlt || '', imageCredit: p.imageCredit || '',
+    ...p, folder: p.folder || '', competition: p.competition || '', ...articlePhotos(p, projectRoot),
     minutes: Math.max(1, Math.ceil((p.body || '').split(/\s+/).filter(Boolean).length / 220)),
   }); }).sort((a,b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
@@ -107,10 +107,20 @@ export function archive(ctx) {
 export function articleHeader(ctx,p) {
   return `<div class="article-intro"><div class="breadcrumbs"><a href="${esc(ctx.url())}">Acasă</a> <span>›</span> <a href="${esc(ctx.url(p.category+'/'))}">${esc(categoryName(p.category))}</a></div>${categoryLine(ctx,p)}<h1>${esc(p.title)}</h1><p class="dek">${esc(p.description)}</p>${metadata(p)}<button class="copy-link" type="button" data-copy-link>Copiază linkul <span aria-hidden="true">↗</span></button><span class="copy-status" role="status" aria-live="polite"></span></div><figure class="article-figure">${cover(ctx,p,'article-cover',false)}<figcaption>${esc(p.imageCredit || (!p.image ? 'Imagine ilustrativă generată cu AI.' : ''))}</figcaption></figure>${p.demo?'<div class="demo-note">Articol demonstrativ — text ilustrativ, nu relatarea unui eveniment real.</div>':''}`;
 }
+export function photoGallery(ctx,p) {
+  const photos = p.gallery || [];
+  if (!photos.length) return '';
+  const items = photos.map(photo => {
+    const src = esc(ctx.url(photo.src));
+    const caption = [photo.caption, photo.credit].filter(Boolean).map(esc).join(' · ');
+    return `<figure class="gallery-photo"><a href="${src}" target="_blank" rel="noopener" aria-label="Deschide imaginea la dimensiune originală: ${esc(photo.alt)}"><img src="${src}" alt="${esc(photo.alt)}" loading="lazy" decoding="async"></a>${caption?`<figcaption>${caption}</figcaption>`:''}</figure>`;
+  }).join('');
+  return `<section class="page-width content-section article-gallery" aria-labelledby="gallery-title"><div class="section-head"><h2 id="gallery-title">Galerie foto</h2></div><div class="photo-grid">${items}</div></section>`;
+}
 export function related(ctx,p) {
   const same=ctx.posts.filter(x=>x.slug!==p.slug && x.category===p.category);
   const list=[...same,...ctx.posts.filter(x=>x.slug!==p.slug&&x.category!==p.category)].slice(0,3);
-  return list.length ? `<section class="content-section page-width">${sectionHead('Mai multe cronici',ctx.url('arhiva/'))}<div class="story-grid">${list.map(x=>card(ctx,x,{compact:true})).join('')}</div></section>` : '';
+  return photoGallery(ctx,p) + (list.length ? `<section class="content-section page-width">${sectionHead('Mai multe cronici',ctx.url('arhiva/'))}<div class="story-grid">${list.map(x=>card(ctx,x,{compact:true})).join('')}</div></section>` : '');
 }
 export function about(ctx) {
   return `<div class="page-width content-section simple-page"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><h1>Despre Victrix Media</h1><div class="prose"><p>Victrix Media este o revistă sportivă independentă dedicată poveștilor din spatele rezultatelor.</p><p>Tenisul, fotbalul, patinajul artistic și șahul au în comun mai mult decât competiția. Aici explorăm momentele decisive, tactica, emoția și perspectivele care merită un text mai amplu decât un simplu scor.</p><h2>Ce găsești aici</h2><ul><li>Cronici și analize.</li><li>Opinii și eseuri despre sport.</li><li>O arhivă organizată pe sporturi și competiții.</li></ul><p><a href="${esc(ctx.url('arhiva/'))}">Explorează arhiva →</a></p></div></div>`;
