@@ -1,5 +1,7 @@
 name: Publish Beyond the Score
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,22 +16,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pages: write
-      id-token: write
     steps:
       - uses: actions/checkout@v4
-      - name: Import project archive once
-        shell: bash
-        run: |
-          if [ -f project-source.zip ]; then
-            unzip -q project-source.zip
-            git add src public scripts
-            git rm project-source.zip
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import Astro project source'
-            git push origin HEAD:main
-          fi
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
