@@ -4,7 +4,7 @@ Revistă sportivă independentă, cu design editorial original și patru categor
 
 ## 1. Vezi site-ul înainte de publicare
 
-În pachet, deschide `dist-preview/index.html` în browser (dublu clic). Aceasta este o previzualizare statică realizată din aceleași șabloane, stiluri și articole. Arborele de directoare din arhivă funcționează și offline.
+În pachet, deschide `dist-preview/index.html` în browser (dublu clic). Aceasta este o previzualizare statică realizată din aceleași șabloane, stiluri și articole. Arborele de directoare de pe pagina principală și paginarea funcționează și offline.
 
 Pentru experiența completă cu Astro:
 
@@ -70,7 +70,7 @@ Nu trebuie să modifici HTML-ul, pagina principală sau meniurile.
 3. Scrie un nume de fișier unic, de exemplu `finala-la-wimbledon.md`. Folosește litere mici, fără diacritice, cu cratime.
 4. Copiază modelul de mai jos și înlocuiește câmpurile.
 5. Scrie articolul sub al doilea separator `---`.
-6. Apasă **Commit changes** și confirmă publicarea pe ramura main. Workflow-ul GitHub Actions reconstruiește site-ul automat. Verifică fila Actions; după succes, articolul apare în pagina categoriei, în arhivă și printre cele mai recente cronici.
+6. Apasă **Commit changes** și confirmă publicarea pe ramura main. Workflow-ul GitHub Actions reconstruiește site-ul automat. Verifică fila Actions; după succes, articolul apare pe pagina principală și în directorul său.
 
 ### Model pentru articol
 
@@ -118,7 +118,7 @@ Deschide fișierul **`src/lib/archive-tree.mjs`**. Acolo se definește întregul
 - `name`: orice denumire afișată vizitatorilor, inclusiv spații și diacritice.
 - `slug`: identificator unic între directoarele de pe același nivel, cu litere mici, cifre și cratime.
 - `children`: alte directoare, la oricâte niveluri. Un director gol este afișat cu 0 articole.
-- Poți adăuga un sport nou în lista principală; meniul și paginile sporturilor se actualizează automat.
+- Poți adăuga un sport nou în lista principală; arborele de directoare de pe pagina principală se actualizează automat.
 - Pentru articolul din exemplul Turnee, în sportul ales scrii `folder: "turnee/2027/finale"`. Articolele rămân fișiere Markdown în `src/content/articles/`; organizarea lor în arbore se face prin câmpurile `category` și `folder`.
 - După editare, efectuează Commit changes; GitHub Actions publică modificarea automat. Pe site, vizitatorii pot doar deschide și selecta directoarele, nu le pot modifica.
 - Pentru a redenumi un director, schimbă doar `name`. Dacă schimbi și `slug`, actualizează căile articolelor care îl folosesc înainte de următorul build.
@@ -183,8 +183,10 @@ Poți face aceiași pași din interfața Source Control din VS Code sau GitHub D
 
 ## 5. Personalizare înainte de lansare
 
+Pagina principală afișează șase articole pe pagină. Pentru a schimba numărul, modifică atributul `data-page-size` din funcția `home()` din `src/lib/site.mjs`. Filtrarea pe directoare și paginarea folosesc aceeași listă de cronici.
+
 - Înlocuiește sau șterge cele patru fișiere demonstrative din `src/content/articles/`.
-- Numele și informațiile de contact: `src/lib/site.mjs`; sporturile și arborele arhivei: `src/lib/archive-tree.mjs`. Dacă schimbi marca, actualizează și titlul din `README.md`, `package.json`, favorit și textul masthead/footer din același modul.
+- Numele și informațiile de contact: `src/lib/site.mjs`; sporturile și arborele de directoare: `src/lib/archive-tree.mjs`. Dacă schimbi marca, actualizează și titlul din `README.md`, `package.json`, favorit și textul masthead/footer din același modul.
 - Culori, tipografie și layout: `public/styles.css`.
 - Adresa de e-mail (dacă vrei să fie publică): variabila `CONTACT_EMAIL` din `src/lib/site.mjs`. Pagina Contact nu trimite formulare.
 - Descrierea proiectului: funcția `about()` din același fișier.
