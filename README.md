@@ -1,6 +1,6 @@
-# Beyond the Score
+# Victrix Media
 
-Revistă sportivă independentă, cu design editorial original și patru categorii: tenis, fotbal, patinaj artistic și șah. Numele este provizoriu. Interfața și articolele de exemplu sunt în română.
+Revistă sportivă independentă, cu design editorial original și patru categorii: tenis, fotbal, patinaj artistic și șah. Interfața și articolele de exemplu sunt în română.
 
 ## 1. Vezi site-ul înainte de publicare
 
@@ -37,7 +37,7 @@ Aceasta acceptă doar Markdown de bază; Astro acceptă sintaxa completă. Dacă
 ## 2. Publică gratuit pe GitHub Pages (o singură dată)
 
 1. Creează un cont pe https://github.com/ dacă nu ai deja unul.
-2. Creează un repository **Public**, gol, numit de exemplu `beyond-the-score`. Nu inițializa cu README sau alte fișiere.
+2. Creează un repository **Public**, gol, numit de exemplu `victrix-media`. Nu inițializa cu README sau alte fișiere.
 3. Poți folosi GitHub Desktop (https://desktop.github.com/) sau terminalul. Pentru terminal, din folderul proiectului:
 
 ```powershell
@@ -45,17 +45,17 @@ git init
 git add .
 git commit -m "Initial website"
 git branch -M main
-git remote add origin https://github.com/USERNAME/beyond-the-score.git
+git remote add origin https://github.com/USERNAME/victrix-media.git
 git push -u origin main
 ```
 
 Înlocuiește USERNAME și numele repository-ului cu cele alese. Autentifică-te în GitHub când ți se cere. Fișierele din `.github/workflows/` trebuie să fie incluse: ele pornesc publicarea. Nu încărca `node_modules`, `dist` sau `dist-preview`.
 
 4. În repository, deschide **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-5. Intră în fila **Actions** și selectează workflow-ul „Publish Beyond the Score”. Dacă prima rulare a eșuat înainte de activarea Pages, alege **Run workflow** sau reia rularea.
+5. Intră în fila **Actions** și selectează workflow-ul „Publish Victrix Media”. Dacă prima rulare a eșuat înainte de activarea Pages, alege **Run workflow** sau reia rularea.
 6. După o rulare reușită, în Settings → Pages vei vedea adresa publică, de exemplu:
 
-   `https://USERNAME.github.io/beyond-the-score/`
+   `https://USERNAME.github.io/victrix-media/`
 
    Dacă alegi repository-ul special `USERNAME.github.io`, adresa va fi direct `https://USERNAME.github.io/`. Configurația Astro detectează automat calea GitHub Pages în workflow.
 
@@ -168,4 +168,4 @@ Build-ul Astro complet este rulat automat de GitHub Actions; previzualizarea sta
 
 ## Drepturi de autor
 
-© 2026 Beyond the Score. All rights reserved. Republicarea articolelor fără acordul autorului este interzisă.
+© 2026 Victrix Media. All rights reserved. Republicarea articolelor fără acordul autorului este interzisă.
