@@ -1,21 +1,18 @@
 export const BRAND = 'Beyond the Score';
 // Setează aici adresa redacției dacă dorești să o publici.
 export const CONTACT_EMAIL = '';
-export const categories = [
-  { slug: 'tenis', name: 'Tenis' },
-  { slug: 'fotbal', name: 'Fotbal' },
-  { slug: 'patinaj-artistic', name: 'Patinaj artistic' },
-  { slug: 'sah', name: 'Șah' },
-];
-export const categoryName = slug => categories.find(c => c.slug === slug)?.name || slug;
+import { categories, categoryName, folderEntries, folderPath, inFolder } from './archive-tree.mjs';
+export { categories, categoryName };
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
 export const formatDate = date => new Intl.DateTimeFormat('ro-RO', { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(date + 'T12:00:00Z'));
 export function normalizePosts(posts) {
-  return posts.filter(p => !p.draft).map(p => ({
-    ...p, competition: p.competition || '', image: p.image || '',
+  return posts.filter(p => !p.draft).map(p => {
+    if (!folderEntries.has(folderPath(p))) throw new Error('Director necunoscut pentru articolul ' + p.slug + ': ' + folderPath(p));
+    return ({
+    ...p, folder: p.folder || '', competition: p.competition || '', image: p.image || '',
     imageAlt: p.imageAlt || '', imageCredit: p.imageCredit || '',
     minutes: Math.max(1, Math.ceil((p.body || '').split(/\s+/).filter(Boolean).length / 220)),
-  })).sort((a,b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  }); }).sort((a,b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 export const routeFor = p => 'articole/' + p.slug + '/';
 export function makeContext(posts, base = '/', current = '', { relative = false } = {}) {
@@ -32,7 +29,7 @@ export function makeContext(posts, base = '/', current = '', { relative = false 
 }
 export const articleUrl = (ctx,p) => ctx.url(routeFor(p));
 const arrow = '<span class="arrow" aria-hidden="true">↗</span>';
-const searchIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>';
+const folderIcon = '<span class="folder-icon" aria-hidden="true"></span>';
 
 export function header(ctx) {
   const items = [{ slug:'', name:'Acasă' }, ...categories, { slug:'arhiva', name:'Arhivă' }];
@@ -43,11 +40,11 @@ export function header(ctx) {
   return `<header class="masthead">
     <div class="page-width topbar"><a class="eyebrow top-tag" href="${esc(ctx.url('despre/'))}">Revistă sportivă independentă</a><a href="${esc(ctx.url('despre/'))}" class="top-link">Despre proiect ${arrow}</a></div>
     <div class="page-width brandline"><a href="${esc(ctx.url())}" class="brand" aria-label="Beyond the Score, acasă">Beyond<span> the </span>Score<span class="brand-dot">.</span></a><p class="tagline">Poveștile din spatele rezultatului.</p></div>
-    <div class="nav-wrap"><div class="page-width nav-inner"><nav aria-label="Navigare principală">${links}</nav><a class="search-link" href="${esc(ctx.url('arhiva/'))}#search" aria-label="Caută articole">${searchIcon}<span>Caută</span></a></div></div>
+    <div class="nav-wrap"><div class="page-width nav-inner"><nav aria-label="Navigare principală">${links}</nav><a class="search-link" href="${esc(ctx.url('arhiva/'))}#folders" aria-label="Directoarele arhivei">${folderIcon}<span>Directoare</span></a></div></div>
   </header>`;
 }
 export function footer(ctx) {
-  return `<footer class="footer"><div class="page-width footer-inner"><div><a class="footer-brand" href="${esc(ctx.url())}">Beyond the Score<span>.</span></a><p>Tenis. Fotbal. Patinaj artistic. Șah.</p></div><div class="footer-links"><a href="${esc(ctx.url('despre/'))}">Despre</a><a href="${esc(ctx.url('contact/'))}">Contact</a><a href="${esc(ctx.url('arhiva/'))}">Arhivă</a></div><div class="footer-note">© ${new Date().getFullYear()} Beyond the Score.${ctx.posts.some(p => p.demo) ? '<br>Articolele marcate „Demo” sunt exemple editoriale.' : ''}</div></div></footer>`;
+  return `<footer class="footer"><div class="page-width footer-inner"><div><a class="footer-brand" href="${esc(ctx.url())}">Beyond the Score<span>.</span></a><p>${categories.map(c=>esc(c.name)).join('. ')}.</p></div><div class="footer-links"><a href="${esc(ctx.url('despre/'))}">Despre</a><a href="${esc(ctx.url('contact/'))}">Contact</a><a href="${esc(ctx.url('arhiva/'))}">Arhivă</a></div><div class="footer-note">© ${new Date().getFullYear()} Beyond the Score.${ctx.posts.some(p => p.demo) ? '<br>Articolele marcate „Demo” sunt exemple editoriale.' : ''}</div></div></footer>`;
 }
 export function cover(ctx, post, className = '', lazy = true) {
   const atlas = ctx.url('images/sports-atlas.png');
@@ -55,6 +52,7 @@ export function cover(ctx, post, className = '', lazy = true) {
   if (post.image) {
     return `<div class="cover ${className}"><img src="${esc(ctx.url(post.image))}" alt="${alt}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`;
   }
+  if (!['tenis','fotbal','patinaj-artistic','sah'].includes(post.category)) return `<div class="cover cover-placeholder ${className}"><span>${esc(categoryName(post.category))}</span></div>`;
   return `<div role="img" aria-label="${alt}" class="cover atlas atlas-${esc(post.category)} ${className}" style="--atlas:url('${esc(atlas)}')"></div>`;
 }
 function metadata(post) {
@@ -65,7 +63,7 @@ function categoryLine(ctx,p) {
 }
 export function card(ctx, post, { compact = false } = {}) {
   const href = esc(articleUrl(ctx,post));
-  return `<article class="story-card${compact ? ' compact-card' : ''}" data-article data-title="${esc(post.title)}" data-description="${esc(post.description)}" data-category="${esc(post.category)}" data-competition="${esc(post.competition)}" data-author="${esc(post.author)}" data-year="${esc(post.date.slice(0,4))}">
+  return `<article class="story-card${compact ? ' compact-card' : ''}" data-article data-title="${esc(post.title)}" data-description="${esc(post.description)}" data-category="${esc(post.category)}" data-folder-path="${esc(folderPath(post))}" data-competition="${esc(post.competition)}" data-author="${esc(post.author)}" data-year="${esc(post.date.slice(0,4))}">
     <a class="cover-link" href="${href}" tabindex="-1" aria-hidden="true">${cover(ctx,post)}</a>
     <div class="card-content">${categoryLine(ctx,post)}<h3><a href="${href}">${esc(post.title)}</a></h3>${compact?'':`<p>${esc(post.description)}</p>`}${metadata(post)}</div>
   </article>`;
@@ -89,11 +87,22 @@ function categoryIntro() {
 }
 export function listing(ctx, category) {
   const list=ctx.posts.filter(p=>p.category===category);
-  return `<div class="page-width content-section listing"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><div class="page-heading"><h1>${esc(categoryName(category))}</h1><p>${esc(categoryIntro()[category])}</p></div>${sectionHead('Cronici')}<div class="story-grid">${list.length?list.map(p=>card(ctx,p)).join(''):empty()}</div></div>`;
+  return `<div class="page-width content-section listing"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><div class="page-heading"><h1>${esc(categoryName(category))}</h1><p>${esc(categoryIntro()[category] || `Cronici și articole despre ${categoryName(category)}.`)}</p></div>${sectionHead('Cronici')}<div class="story-grid">${list.length?list.map(p=>card(ctx,p)).join(''):empty()}</div></div>`;
+}
+function renderFolderTree(ctx, nodes, parent = '', depth = 0) {
+  return '<ul class="folder-tree'+(depth?' folder-children':'')+'">'+nodes.map(node=>{
+    const path = parent ? parent+'/'+node.slug : node.slug;
+    const children = node.children || [];
+    const branch = children.length>0;
+    const open = depth === 0;
+    const id = 'folder-children-'+path.replace(/\//g,'--');
+    const count = ctx.posts.filter(p=>inFolder(folderPath(p),path)).length;
+    const toggle = branch ? '<button type="button" class="folder-toggle" aria-label="Extinde sau restrânge '+esc(node.name)+'" aria-expanded="'+open+'" aria-controls="'+esc(id)+'"><span aria-hidden="true">▸</span></button>' : '<span class="folder-spacer" aria-hidden="true"></span>';
+    return '<li><div class="folder-row">'+toggle+'<button type="button" class="folder-select" data-folder="'+esc(path)+'" data-folder-label="'+esc(node.name)+'" aria-pressed="false">'+folderIcon+'<span class="folder-name">'+esc(node.name)+'</span><span class="folder-count">'+count+'</span></button></div>'+(branch?'<div id="'+esc(id)+'" '+(open?'':'hidden')+'>'+renderFolderTree(ctx,children,path,depth+1)+'</div>':'')+'</li>';
+  }).join('')+'</ul>';
 }
 export function archive(ctx) {
-  const years=[...new Set(ctx.posts.map(p=>p.date.slice(0,4)))];
-  return `<div class="page-width content-section listing"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><div class="page-heading"><h1>Arhivă</h1><p>Explorează toate cronicile publicate.</p></div><form class="filters" id="search" role="search"><label class="search-field" for="query">Caută<span class="search-input">${searchIcon}<input id="query" name="q" type="search" placeholder="Titlu, competiție, autor…"></span></label><label for="category">Sport<select id="category" name="category"><option value="">Toate sporturile</option>${categories.map(c=>`<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></label><label for="year">An<select id="year" name="year"><option value="">Toți anii</option>${years.map(y=>`<option value="${y}">${y}</option>`).join('')}</select></label><button type="reset" class="reset-button">Resetează</button></form><p id="result-count" class="result-count" aria-live="polite">${ctx.posts.length} articole</p><div class="story-grid" id="archive-grid">${ctx.posts.map(p=>card(ctx,p)).join('')}</div><p class="empty" id="no-results" ${ctx.posts.length?'hidden':''}>Nu au fost găsite articole.</p></div>`;
+  return '<div class="page-width content-section listing"><a class="breadcrumb" href="'+esc(ctx.url())+'">Acasă</a><div class="page-heading"><h1>Arhivă</h1><p>Explorează toate cronicile publicate.</p></div><div class="archive-layout"><section class="archive-results" aria-labelledby="archive-title"><div class="archive-results-heading"><h2 id="archive-title">Toate articolele</h2><p id="result-count" class="result-count" aria-live="polite">'+ctx.posts.length+' '+(ctx.posts.length===1?'articol':'articole')+'</p></div><div class="story-grid" id="archive-grid">'+ctx.posts.map(p=>card(ctx,p)).join('')+'</div><p class="empty" id="no-results" '+(ctx.posts.length?'hidden':'')+'>Nu există încă articole în acest director.</p></section><aside class="archive-sidebar" id="folders" aria-labelledby="folders-title"><h2 id="folders-title">Directoare</h2><button class="folder-select folder-all" type="button" data-folder="" data-folder-label="Toate articolele" aria-pressed="true">'+folderIcon+'<span class="folder-name">Toate articolele</span><span class="folder-count">'+ctx.posts.length+'</span></button>'+renderFolderTree(ctx,categories)+'</aside></div></div>';
 }
 export function articleHeader(ctx,p) {
   return `<div class="article-intro"><div class="breadcrumbs"><a href="${esc(ctx.url())}">Acasă</a> <span>›</span> <a href="${esc(ctx.url(p.category+'/'))}">${esc(categoryName(p.category))}</a></div>${categoryLine(ctx,p)}<h1>${esc(p.title)}</h1><p class="dek">${esc(p.description)}</p>${metadata(p)}<button class="copy-link" type="button" data-copy-link>Copiază linkul <span aria-hidden="true">↗</span></button><span class="copy-status" role="status" aria-live="polite"></span></div><figure class="article-figure">${cover(ctx,p,'article-cover',false)}<figcaption>${esc(p.imageCredit || (!p.image ? 'Imagine ilustrativă generată cu AI.' : ''))}</figcaption></figure>${p.demo?'<div class="demo-note">Articol demonstrativ — text ilustrativ, nu relatarea unui eveniment real.</div>':''}`;
