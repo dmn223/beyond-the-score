@@ -6,7 +6,8 @@ author: "Redacția"
 category: "sah"
 folder: "editoriale"
 competition: "Editorial"
-imageAlt: "Magnus Carlsen analizând o poziție complicată la tabla de șah."
+image: "/images/articles/campion-mondial/magnus.jpeg"
+imageAlt: "Poza cu Magnus Carlsen"
 featured: true
 demo: false
 ---
