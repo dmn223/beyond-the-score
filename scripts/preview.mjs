@@ -27,7 +27,7 @@ const posts=normalizePosts(await Promise.all(files.filter(f=>f.endsWith('.md')).
   }
   if(!data.title||!data.description||!data.date||!data.author||!categories.some(c=>c.slug===data.category)) throw Error('Date obligatorii lipsă în '+filename);
   return {...data,slug:filename.slice(0,-3),body:match[2]};
-})));
+})),root);
 // Basic plain-text Markdown rendering for the bundled offline preview.
 function inline(s){
   return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>');
