@@ -162,6 +162,10 @@ Poți face aceiași pași din interfața Source Control din VS Code sau GitHub D
 
 ## Starea proiectului
 
-Site-ul conține exemple, arhivă cu căutare și filtre, navigare pe categorii, pagini individuale, articole recomandate și design responsiv. Nu include conturi, comentarii, panou CMS sau server. Publicarea din GitHub este metoda de administrare pentru versiunea inițială.
+Site-ul conține exemple, arhivă cu arbore de directoare, navigare pe categorii, pagini individuale, articole recomandate și design responsiv. Nu include conturi, comentarii, panou CMS sau server. Publicarea din GitHub este metoda de administrare pentru versiunea inițială.
 
 Build-ul Astro complet este rulat automat de GitHub Actions; previzualizarea statică poate fi generată și local.
+
+## Drepturi de autor
+
+© 2026 Beyond the Score. All rights reserved. Republicarea articolelor fără acordul autorului este interzisă.
