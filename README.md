@@ -83,7 +83,7 @@ author: "Numele autorului"
 category: "tenis"
 folder: "grand-slam/wimbledon"
 competition: "Wimbledon"
-image: "images/wimbledon.jpg"
+image: ""
 imageAlt: "Descrierea imaginii."
 imageCredit: "Foto: autorul fotografiei / sursa."
 featured: false
@@ -123,9 +123,45 @@ Deschide fișierul **`src/lib/archive-tree.mjs`**. Acolo se definește întregul
 - După editare, efectuează Commit changes; GitHub Actions publică modificarea automat. Pe site, vizitatorii pot doar deschide și selecta directoarele, nu le pot modifica.
 - Pentru a redenumi un director, schimbă doar `name`. Dacă schimbi și `slug`, actualizează căile articolelor care îl folosesc înainte de următorul build.
 
-**Imagini:** în repository, în folderul `public/images/`, alege **Add file → Upload files** și încarcă imaginea (de exemplu `wimbledon.jpg`). În articol scrie `image: "images/wimbledon.jpg"`. Dacă omiți imaginea, site-ul folosește imaginea ilustrativă implicită a sportului respectiv. Folosește fotografii proprii sau pentru care ai drept de publicare, menționează creditul și sursa. Imaginile incluse sunt generate cu AI și nu reprezintă un eveniment real.
+### Adăugarea fotografiilor — copertă și galerie automată
 
-Pentru imagini în corpul articolului, încarcă fișierul în același folder și folosește o cale relativă din articol, de exemplu `![Descriere](../../images/wimbledon.jpg)` (sau o adresă HTTPS autorizată).
+Pentru fiecare articol există un folder foto separat în `public/images/articles/`, denumit exact ca fișierul Markdown, fără extensia `.md`. De exemplu:
+
+```text
+src/content/articles/finala-la-wimbledon.md
+public/images/articles/finala-la-wimbledon/
+  cover.jpg
+  01-incalzire.jpg
+  02-finala.jpg
+  03-premiere.jpg
+```
+
+**Direct în GitHub:**
+
+1. Creează articolul Markdown cu un nume unic.
+2. În `public/images/articles/`, creează folderul cu același nume: **Add file → Create new file**, scrie de exemplu `finala-la-wimbledon/.gitkeep` în câmpul numelui și apasă **Commit changes**. Dacă folderul există deja, sari peste acest pas.
+3. Deschide folderul nou, alege **Add file → Upload files** și selectează toate fotografiile din calculator. Apasă **Commit changes**.
+4. Numește fotografia principală `cover.jpg` (sau `cover.webp`, `coperta.png` etc.). Prima imagine după nume va fi aleasă automat dacă nu există o copertă. Celelalte imagini apar automat, în ordinea numelor, la finalul articolului, în secțiunea Galerie foto. Nu trebuie să scrii căi de fișiere sau să modifici HTML.
+5. Poți lăsa câmpul `image` gol sau îl poți omite. Dacă vrei să alegi o altă copertă, scrie doar numele fișierului: `image: "02-finala.jpg"`. Căile vechi din `public/images/` și URL-urile HTTPS rămân compatibile.
+
+Formate acceptate: JPG, JPEG, PNG, WebP, AVIF, GIF. Pentru încărcare rapidă, recomandăm imagini WebP/JPG comprimate. Fără poze, articolul folosește imaginea ilustrativă implicită. Folosește doar fotografii proprii sau pentru care ai dreptul de publicare.
+
+#### Descrieri și credite (opțional)
+
+Folosește câmpurile `imageAlt` și `imageCredit` din articol pentru copertă. Dacă vrei descrieri, legende și credite individuale, creează în același dosar fișierul `photos.json`:
+
+```json
+{
+  "cover.jpg": { "alt": "Jucător pe teren", "credit": "Foto: fotograful" },
+  "01-incalzire.jpg": {
+    "alt": "Jucătorii la încălzire",
+    "caption": "Încălzirea dinaintea finalei",
+    "credit": "Foto: fotograful"
+  }
+}
+```
+
+Nu este nevoie de acest fișier pentru a afișa galeria. Câmpurile sunt opționale. Pentru o fotografie integrată într-un paragraf, poți folosi un URL HTTPS autorizat în sintaxa Markdown standard.
 
 **featured: true** — recomandă articolul ca principal. Dacă există mai multe articole marcate, este ales cel mai recent după dată. Revino la `false` pentru articolele vechi.
 
