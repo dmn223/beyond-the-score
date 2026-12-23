@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/articles';
+import { makeContext, archive } from '../../lib/site.mjs';
+const ctx = makeContext(await getPosts(), import.meta.env.BASE_URL, 'arhiva');
+---
+<Base title="Arhivă" ctx={ctx}>
+  <Fragment set:html={archive(ctx)} />
+</Base>

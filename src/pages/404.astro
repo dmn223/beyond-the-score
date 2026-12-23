@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/articles';
+import { makeContext, notFound } from '../lib/site.mjs';
+const ctx = makeContext(await getPosts(), import.meta.env.BASE_URL, '404');
+---
+<Base title="Pagina nu a fost găsită" ctx={ctx}>
+  <Fragment set:html={notFound(ctx)} />
+</Base>

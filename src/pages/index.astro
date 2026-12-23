@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/articles';
+import { BRAND, makeContext, home } from '../lib/site.mjs';
+const posts = await getPosts();
+const ctx = makeContext(posts, import.meta.env.BASE_URL);
+---
+<Base title={BRAND} ctx={ctx} image={posts.find(p=>p.featured)?.image}>
+  <Fragment set:html={home(ctx)} />
+</Base>

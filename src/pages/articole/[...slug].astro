@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/articles';
+import { render } from 'astro:content';
+import { makeContext, routeFor, articleHeader, related } from '../../lib/site.mjs';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map(post => ({ params: { slug: post.slug }, props: { post, posts } }));
+}
+const { post, posts } = Astro.props;
+const { Content } = await render(post.entry);
+const ctx = makeContext(posts, import.meta.env.BASE_URL, routeFor(post));
+---
+<Base title={post.title} description={post.description} ctx={ctx} image={post.image} article={true}>
+  <article class="page-width article-page">
+    <Fragment set:html={articleHeader(ctx,post)} />
+    <div class="prose"><Content /></div>
+  </article>
+  <Fragment set:html={related(ctx,post)} />
+</Base>

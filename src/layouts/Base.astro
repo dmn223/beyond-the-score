@@ -1,0 +1,32 @@
+---
+import { BRAND, header, footer } from '../lib/site.mjs';
+const { title, description = 'Cronici, analize și povești despre tenis, fotbal, patinaj artistic și șah.', ctx, image, article = false } = Astro.props;
+const pageTitle = title === BRAND ? BRAND : title + ' | ' + BRAND;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const ogImage = Astro.site && image ? new URL(ctx.url(image), Astro.site).href : undefined;
+---
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f5ef" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="icon" href={ctx.url('favicon.svg')} type="image/svg+xml" />
+    <link rel="stylesheet" href={ctx.url('styles.css')} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Sari la conținut</a>
+    <Fragment set:html={header(ctx)} />
+    <main id="main"><slot /></main>
+    <Fragment set:html={footer(ctx)} />
+    <script is:inline src={ctx.url('site.js')} defer></script>
+  </body>
+</html>

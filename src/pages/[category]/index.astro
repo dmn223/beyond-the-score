@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/articles';
+import { categories, makeContext, listing } from '../../lib/site.mjs';
+export function getStaticPaths() {
+  return categories.map(category => ({ params: { category: category.slug }, props: { category } }));
+}
+const { category } = Astro.props;
+const ctx = makeContext(await getPosts(), import.meta.env.BASE_URL, category.slug);
+---
+<Base title={category.name} ctx={ctx} description={`Cronici și articole despre ${category.name.toLowerCase()}.`}>
+  <Fragment set:html={listing(ctx, category.slug)} />
+</Base>
