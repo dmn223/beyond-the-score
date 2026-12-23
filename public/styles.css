@@ -201,3 +201,15 @@ nav a[aria-current="page"] { color:var(--accent); font-weight:650; border-color:
 @media (max-width:950px) { .archive-layout { grid-template-columns:minmax(0,1fr) minmax(230px,265px); gap:24px; } .archive-sidebar { padding-left:14px; } }
 @media (max-width:720px) { .archive-layout { grid-template-columns:1fr; gap:24px; } .archive-sidebar { grid-row:1; border-left:0; padding-left:0; } .archive-results-heading { gap:8px; } }
 @media (max-width:430px) { #archive-grid { grid-template-columns:1fr; } }
+
+/* Automatically discovered, article-specific photo galleries. */
+.article-gallery { padding-top:0; }
+.article-gallery .section-head { padding-bottom:18px; }
+.photo-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.gallery-photo { margin:0; min-width:0; }
+.gallery-photo a { display:block; overflow:hidden; background:#e4e0d6; }
+.gallery-photo img { display:block; width:100%; aspect-ratio:3/2; object-fit:cover; transition:transform .2s ease; }
+.gallery-photo a:hover img { transform:scale(1.025); }
+.gallery-photo figcaption { margin-top:7px; color:var(--muted); font-size:.78rem; line-height:1.45; overflow-wrap:anywhere; }
+@media (max-width:720px) { .photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; } }
+@media (max-width:430px) { .photo-grid { grid-template-columns:1fr; } }
