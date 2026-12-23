@@ -6,27 +6,38 @@ if (folderTree) {
   const count = document.querySelector('#result-count');
   const title = document.querySelector('#archive-title');
   const empty = document.querySelector('#no-results');
-  const toggles = [...folderTree.querySelectorAll('.folder-toggle')];
-  function expand(toggle, open) {
-    toggle.setAttribute('aria-expanded', String(open));
-    document.getElementById(toggle.getAttribute('aria-controls')).hidden = !open;
+  const branches = buttons.filter(button => button.hasAttribute('aria-controls'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function expand(button, open) {
+    button.setAttribute('aria-expanded', String(open));
+    const container = document.getElementById(button.getAttribute('aria-controls'));
+    container.dataset.open = String(open);
+    container.inert = !open;
   }
-  toggles.forEach(toggle => toggle.addEventListener('click', () => expand(toggle, toggle.getAttribute('aria-expanded') !== 'true')));
-  function select(path, updateUrl = true) {
+  function select(path, updateUrl = true, toggleBranch = false) {
     const button = buttons.find(btn => btn.dataset.folder === path) || buttons[0];
     path = button.dataset.folder;
+    const wasSelected = button.getAttribute('aria-pressed') === 'true';
     buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn === button)));
     title.textContent = button.dataset.folderLabel;
     // Open ancestors to make the chosen directory visible, even for direct links.
-    for (const toggle of toggles) {
-      const container = document.getElementById(toggle.getAttribute('aria-controls'));
-      if (container.contains(button)) expand(toggle, true);
+    for (const branch of branches) {
+      const container = document.getElementById(branch.getAttribute('aria-controls'));
+      if (container.contains(button)) expand(branch, true);
+    }
+    if (button.hasAttribute('aria-controls')) {
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      expand(button, toggleBranch && wasSelected ? !isOpen : true);
     }
     let n = 0;
     cards.forEach(card => {
       const cardPath = card.dataset.folderPath;
       const matched = !path || cardPath === path || cardPath.startsWith(path + '/');
+      const wasHidden = card.hidden;
       card.hidden = !matched;
+      if (matched && wasHidden && updateUrl && !reducedMotion.matches && card.animate) {
+        card.animate([{ opacity: 0, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)' });
+      }
       if (matched) n++;
     });
     count.textContent = n === 1 ? '1 articol' : n + ' articole';
@@ -40,7 +51,7 @@ if (folderTree) {
       history.replaceState(null, '', next);
     }
   }
-  buttons.forEach(btn => btn.addEventListener('click', () => select(btn.dataset.folder)));
+  buttons.forEach(btn => btn.addEventListener('click', () => select(btn.dataset.folder, true, true)));
   const params = new URLSearchParams(location.search);
   select(params.get('folder') || params.get('category') || '', false);
 }
