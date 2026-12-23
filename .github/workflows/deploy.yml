@@ -1,4 +1,4 @@
-name: Publish Beyond the Score
+name: Publish Victrix Media
 on:
   push:
     branches: [main]
