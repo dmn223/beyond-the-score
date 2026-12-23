@@ -18,6 +18,8 @@ Uneori, o partidă de șah se câștigă cu mult înainte ca regele să rămân�
 
 ## Liniștea dinaintea mutării
 
+![Magnus Carlsen în timpul partidei](https://dmn223.github.io/victrix-media/images/articles/campion-mondial/magnus2.jpg)
+
 În acele minute în care pare să privească absent peste tablă se întâmplă esențialul. O mică slăbiciune în structura de pioni, un tempo câștigat cu răbdare, o simplificare care pare inofensivă, dar care ascunde o otravă lentă. Sunt detalii pe care bara de evaluare le ignoră minute în șir, până când devine prea târziu.
 
 De aceea, o cronică bună despre Magnus nu se oprește la numărul de puncte sau la titluri. Ea caută să înțeleagă cum reușește să stoarcă viață dintr-o poziție moartă.
