@@ -183,7 +183,7 @@ Poți face aceiași pași din interfața Source Control din VS Code sau GitHub D
 
 ## 5. Personalizare înainte de lansare
 
-Pagina principală afișează șase articole pe pagină. Pentru a schimba numărul, modifică atributul `data-page-size` din funcția `home()` din `src/lib/site.mjs`. Filtrarea pe directoare și paginarea folosesc aceeași listă de cronici.
+Pagina principală afișează patru articole pe pagină. Pentru a schimba numărul, modifică atributul `data-page-size` din funcția `home()` din `src/lib/site.mjs`. Filtrarea pe directoare și paginarea folosesc aceeași listă de cronici.
 
 - Înlocuiește sau șterge cele patru fișiere demonstrative din `src/content/articles/`.
 - Numele și informațiile de contact: `src/lib/site.mjs`; sporturile și arborele de directoare: `src/lib/archive-tree.mjs`. Dacă schimbi marca, actualizează și titlul din `README.md`, `package.json`, favorit și textul masthead/footer din același modul.
