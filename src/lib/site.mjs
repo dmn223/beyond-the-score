@@ -1,4 +1,4 @@
-export const BRAND = 'Beyond the Score';
+export const BRAND = 'Victrix Media';
 // Setează aici adresa redacției dacă dorești să o publici.
 export const CONTACT_EMAIL = '';
 import { categories, categoryName, folderEntries, folderPath, inFolder } from './archive-tree.mjs';
@@ -39,12 +39,12 @@ export function header(ctx) {
   }).join('');
   return `<header class="masthead">
     <div class="page-width topbar"><a class="eyebrow top-tag" href="${esc(ctx.url('despre/'))}">Revistă sportivă independentă</a><a href="${esc(ctx.url('despre/'))}" class="top-link">Despre proiect ${arrow}</a></div>
-    <div class="page-width brandline"><a href="${esc(ctx.url())}" class="brand" aria-label="Beyond the Score, acasă">Beyond<span> the </span>Score<span class="brand-dot">.</span></a><p class="tagline">Poveștile din spatele rezultatului.</p></div>
-    <div class="nav-wrap"><div class="page-width nav-inner"><nav aria-label="Navigare principală">${links}</nav><a class="search-link" href="${esc(ctx.url('arhiva/'))}#folders" aria-label="Directoarele arhivei">${folderIcon}<span>Directoare</span></a></div></div>
+    <div class="page-width brandline"><a href="${esc(ctx.url())}" class="brand" aria-label="Victrix Media, acasă">Victrix<span> Media</span><span class="brand-dot">.</span></a><p class="tagline">Poveștile din spatele rezultatului.</p></div>
+    <div class="nav-wrap"><div class="page-width nav-inner"><nav aria-label="Navigare principală">${links}</nav></div></div>
   </header>`;
 }
 export function footer(ctx) {
-  return `<footer class="footer"><div class="page-width footer-inner"><div><a class="footer-brand" href="${esc(ctx.url())}">Beyond the Score<span>.</span></a><p>${categories.map(c=>esc(c.name)).join('. ')}.</p></div><div class="footer-links"><a href="${esc(ctx.url('despre/'))}">Despre</a><a href="${esc(ctx.url('contact/'))}">Contact</a><a href="${esc(ctx.url('arhiva/'))}">Arhivă</a></div><div class="footer-note">© 2026 Beyond the Score. All rights reserved. Republicarea articolelor fără acordul autorului este interzisă.${ctx.posts.some(p => p.demo) ? '<br>Articolele marcate „Demo” sunt exemple editoriale.' : ''}</div></div></footer>`;
+  return `<footer class="footer"><div class="page-width footer-inner"><div><a class="footer-brand" href="${esc(ctx.url())}">Victrix Media<span>.</span></a><p>${categories.map(c=>esc(c.name)).join('. ')}.</p></div><div class="footer-links"><a href="${esc(ctx.url('despre/'))}">Despre</a><a href="${esc(ctx.url('contact/'))}">Contact</a><a href="${esc(ctx.url('arhiva/'))}">Arhivă</a></div><div class="footer-note">© 2026 Victrix Media. All rights reserved. Republicarea articolelor fără acordul autorului este interzisă.${ctx.posts.some(p => p.demo) ? '<br>Articolele marcate „Demo” sunt exemple editoriale.' : ''}</div></div></footer>`;
 }
 export function cover(ctx, post, className = '', lazy = true) {
   const atlas = ctx.url('images/sports-atlas.png');
@@ -113,7 +113,7 @@ export function related(ctx,p) {
   return list.length ? `<section class="content-section page-width">${sectionHead('Mai multe cronici',ctx.url('arhiva/'))}<div class="story-grid">${list.map(x=>card(ctx,x,{compact:true})).join('')}</div></section>` : '';
 }
 export function about(ctx) {
-  return `<div class="page-width content-section simple-page"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><h1>Despre Beyond the Score</h1><div class="prose"><p>Beyond the Score este o revistă sportivă independentă dedicată poveștilor din spatele rezultatelor.</p><p>Tenisul, fotbalul, patinajul artistic și șahul au în comun mai mult decât competiția. Aici explorăm momentele decisive, tactica, emoția și perspectivele care merită un text mai amplu decât un simplu scor.</p><h2>Ce găsești aici</h2><ul><li>Cronici și analize.</li><li>Opinii și eseuri despre sport.</li><li>O arhivă organizată pe sporturi și competiții.</li></ul><p><a href="${esc(ctx.url('arhiva/'))}">Explorează arhiva →</a></p></div></div>`;
+  return `<div class="page-width content-section simple-page"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><h1>Despre Victrix Media</h1><div class="prose"><p>Victrix Media este o revistă sportivă independentă dedicată poveștilor din spatele rezultatelor.</p><p>Tenisul, fotbalul, patinajul artistic și șahul au în comun mai mult decât competiția. Aici explorăm momentele decisive, tactica, emoția și perspectivele care merită un text mai amplu decât un simplu scor.</p><h2>Ce găsești aici</h2><ul><li>Cronici și analize.</li><li>Opinii și eseuri despre sport.</li><li>O arhivă organizată pe sporturi și competiții.</li></ul><p><a href="${esc(ctx.url('arhiva/'))}">Explorează arhiva →</a></p></div></div>`;
 }
 export function contact(ctx) {
   return `<div class="page-width content-section simple-page"><a class="breadcrumb" href="${esc(ctx.url())}">Acasă</a><h1>Contact</h1><div class="prose">${CONTACT_EMAIL ? `<p>Pentru sugestii sau mesaje către redacție: <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>.</p>` : '<p>Adresa de contact a redacției va fi adăugată înainte de lansare.</p>'}<p><a href="${esc(ctx.url())}">Înapoi la cronici →</a></p></div></div>`;
