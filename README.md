@@ -4,7 +4,7 @@ Revistă sportivă independentă, cu design editorial original și patru categor
 
 ## 1. Vezi site-ul înainte de publicare
 
-În pachet, deschide `dist-preview/index.html` în browser (dublu clic). Aceasta este o previzualizare statică realizată din aceleași șabloane, stiluri și articole. Filtrarea din arhivă funcționează și offline.
+În pachet, deschide `dist-preview/index.html` în browser (dublu clic). Aceasta este o previzualizare statică realizată din aceleași șabloane, stiluri și articole. Arborele de directoare din arhivă funcționează și offline.
 
 Pentru experiența completă cu Astro:
 
@@ -81,6 +81,7 @@ description: "Un rezumat scurt care apare pe prima pagină."
 date: "2026-12-23"
 author: "Numele autorului"
 category: "tenis"
+folder: "grand-slam/wimbledon"
 competition: "Wimbledon"
 image: "images/wimbledon.jpg"
 imageAlt: "Descrierea imaginii."
@@ -100,12 +101,27 @@ Textul cronicii. Poți folosi **bold**, *italic* sau
 > Un citat relevant.
 ```
 
-**Important:** păstrează ghilimelele pentru dată (format AAAA-LL-ZZ). Schimbă categoria exact cu una dintre valorile:
+**Important:** păstrează ghilimelele pentru dată (format AAAA-LL-ZZ). Valoarea `category` este slug-ul unui sport din `src/lib/archive-tree.mjs`. Câmpul opțional `folder` indică subdirectorul din sportul respectiv, de exemplu `grand-slam/wimbledon`. Omiterea lui (sau `folder: ""`) plasează articolul direct în sport. Slug-urile se scriu exact ca în configurație.
 
-- `tenis`
-- `fotbal`
-- `patinaj-artistic`
-- `sah`
+### Cum adaugi directoare și subdirectoare
+
+Deschide fișierul **`src/lib/archive-tree.mjs`**. Acolo se definește întregul arbore: lista `categories` conține directoarele principale; fiecare obiect poate avea propria listă `children`. De exemplu, poți adăuga în lista unui sport:
+
+```js
+{ slug: 'turnee', name: 'Turnee', children: [
+  { slug: '2027', name: 'Sezonul 2027', children: [
+    { slug: 'finale', name: 'Finale și semifinale' },
+  ] },
+] },
+```
+
+- `name`: orice denumire afișată vizitatorilor, inclusiv spații și diacritice.
+- `slug`: identificator unic între directoarele de pe același nivel, cu litere mici, cifre și cratime.
+- `children`: alte directoare, la oricâte niveluri. Un director gol este afișat cu 0 articole.
+- Poți adăuga un sport nou în lista principală; meniul și paginile sporturilor se actualizează automat.
+- Pentru articolul din exemplul Turnee, în sportul ales scrii `folder: "turnee/2027/finale"`. Articolele rămân fișiere Markdown în `src/content/articles/`; organizarea lor în arbore se face prin câmpurile `category` și `folder`.
+- După editare, efectuează Commit changes; GitHub Actions publică modificarea automat. Pe site, vizitatorii pot doar deschide și selecta directoarele, nu le pot modifica.
+- Pentru a redenumi un director, schimbă doar `name`. Dacă schimbi și `slug`, actualizează căile articolelor care îl folosesc înainte de următorul build.
 
 **Imagini:** în repository, în folderul `public/images/`, alege **Add file → Upload files** și încarcă imaginea (de exemplu `wimbledon.jpg`). În articol scrie `image: "images/wimbledon.jpg"`. Dacă omiți imaginea, site-ul folosește imaginea ilustrativă implicită a sportului respectiv. Folosește fotografii proprii sau pentru care ai drept de publicare, menționează creditul și sursa. Imaginile incluse sunt generate cu AI și nu reprezintă un eveniment real.
 
@@ -132,7 +148,7 @@ Poți face aceiași pași din interfața Source Control din VS Code sau GitHub D
 ## 5. Personalizare înainte de lansare
 
 - Înlocuiește sau șterge cele patru fișiere demonstrative din `src/content/articles/`.
-- Numele, informațiile de contact și categoriile: `src/lib/site.mjs`. Dacă schimbi marca, actualizează și titlul din `README.md`, `package.json`, favorit și textul masthead/footer din același modul.
+- Numele și informațiile de contact: `src/lib/site.mjs`; sporturile și arborele arhivei: `src/lib/archive-tree.mjs`. Dacă schimbi marca, actualizează și titlul din `README.md`, `package.json`, favorit și textul masthead/footer din același modul.
 - Culori, tipografie și layout: `public/styles.css`.
 - Adresa de e-mail (dacă vrei să fie publică): variabila `CONTACT_EMAIL` din `src/lib/site.mjs`. Pagina Contact nu trimite formulare.
 - Descrierea proiectului: funcția `about()` din același fișier.
@@ -148,4 +164,4 @@ Poți face aceiași pași din interfața Source Control din VS Code sau GitHub D
 
 Site-ul conține exemple, arhivă cu căutare și filtre, navigare pe categorii, pagini individuale, articole recomandate și design responsiv. Nu include conturi, comentarii, panou CMS sau server. Publicarea din GitHub este metoda de administrare pentru versiunea inițială.
 
-În mediul în care a fost pregătit proiectul, npm și accesul la registry au fost indisponibile; previzualizarea statică a fost generată local. Build-ul Astro complet va trebui rulat pe GitHub Actions sau după instalarea Node.js cu npm.
+Build-ul Astro complet este rulat automat de GitHub Actions; previzualizarea statică poate fi generată și local.
