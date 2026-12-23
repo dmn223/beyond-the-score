@@ -4,6 +4,7 @@ description: "Fotbalul devine interesant atunci când încercăm să înțelegem
 date: "2026-12-22"
 author: "Redacția"
 category: "fotbal"
+folder: "analize"
 competition: "Analiză"
 imageAlt: "Meci de fotbal pe un stadion luminat seara."
 demo: true

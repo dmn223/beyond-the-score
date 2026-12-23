@@ -4,6 +4,7 @@ description: "În tenis există un duel pe care tabela de marcaj nu-l surprinde:
 date: "2026-12-23"
 author: "Redacția"
 category: "tenis"
+folder: "editoriale"
 competition: "Editorial"
 imageAlt: "Jucător de tenis lovind mingea pe un teren de zgură."
 featured: true

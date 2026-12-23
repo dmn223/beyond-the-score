@@ -4,6 +4,7 @@ description: "În șah, tensiunea nu are nevoie de tribune zgomotoase. Este sufi
 date: "2026-12-20"
 author: "Redacția"
 category: "sah"
+folder: "editoriale"
 competition: "Editorial"
 imageAlt: "Piese de șah din lemn pe o tablă luminată natural."
 demo: true

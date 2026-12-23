@@ -4,6 +4,7 @@ description: "Pe gheață, fiecare săritură spune o poveste despre precizie, e
 date: "2026-12-21"
 author: "Redacția"
 category: "patinaj-artistic"
+folder: "editoriale"
 competition: "Editorial"
 imageAlt: "Patinatoare artistică în mișcare, cu brațele întinse pe gheață."
 demo: true
