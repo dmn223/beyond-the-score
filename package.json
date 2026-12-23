@@ -1,0 +1,16 @@
+{
+  "name": "beyond-the-score",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "preview:offline": "node scripts/preview.mjs"
+  },
+  "engines": { "node": ">=20.19.0" },
+  "dependencies": {
+    "astro": "^5.13.0"
+  }
+}
