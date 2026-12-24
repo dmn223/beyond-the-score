@@ -40,7 +40,7 @@ export function cover(ctx, post, className = '', lazy = true) {
   const atlas = ctx.url('images/sports-atlas.png');
   const alt = esc(post.imageAlt || categoryName(post.category));
   if (post.image) {
-    return `<div class="cover ${className}"><img src="${esc(ctx.url(post.image))}" alt="${alt}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`;
+    return `<div class="cover photo-cover ${className}"><img src="${esc(ctx.url(post.image))}" alt="${alt}" ${lazy ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></div>`;
   }
   if (!['tenis','fotbal','patinaj-artistic','sah'].includes(post.category)) return `<div class="cover cover-placeholder ${className}"><span>${esc(categoryName(post.category))}</span></div>`;
   return `<div role="img" aria-label="${alt}" class="cover atlas atlas-${esc(post.category)} ${className}" style="--atlas:url('${esc(atlas)}')"></div>`;
@@ -87,7 +87,9 @@ function renderFolderTree(ctx, nodes, parent = '', depth = 0) {
 }
 export function archive(ctx) { return legacyLanding(ctx); }
 export function articleHeader(ctx,p) {
-  return `<div class="article-intro"><div class="breadcrumbs"><a href="${esc(ctx.url())}">Acasă</a> <span aria-hidden="true">/</span> <a href="${esc(folderUrl(ctx,p.category))}">${esc(categoryName(p.category))}</a></div>${categoryLine(ctx,p)}<h1>${esc(p.title)}</h1><p class="dek">${esc(p.description)}</p>${metadata(p)}<button class="copy-link" type="button" data-copy-link>Copiază linkul</button><span class="copy-status" role="status" aria-live="polite"></span></div><figure class="article-figure">${cover(ctx,p,'article-cover',false)}<figcaption>${esc(p.imageCredit || (!p.image ? 'Imagine ilustrativă generată cu AI.' : ''))}</figcaption></figure>${p.demo?'<div class="demo-note">Articol demonstrativ — text ilustrativ, nu relatarea unui eveniment real.</div>':''}`;
+  const visual = cover(ctx,p,'article-cover',false);
+  const articleCover = p.image ? `<a class="original-cover-link" href="${esc(ctx.url(p.image))}" target="_blank" rel="noopener" aria-label="Deschide fotografia de copertă la dimensiunea originală">${visual}</a>` : visual;
+  return `<div class="article-intro"><div class="breadcrumbs"><a href="${esc(ctx.url())}">Acasă</a> <span aria-hidden="true">/</span> <a href="${esc(folderUrl(ctx,p.category))}">${esc(categoryName(p.category))}</a></div>${categoryLine(ctx,p)}<h1>${esc(p.title)}</h1><p class="dek">${esc(p.description)}</p>${metadata(p)}<button class="copy-link" type="button" data-copy-link>Copiază linkul</button><span class="copy-status" role="status" aria-live="polite"></span></div><figure class="article-figure">${articleCover}<figcaption>${esc(p.imageCredit || (!p.image ? 'Imagine ilustrativă generată cu AI.' : ''))}</figcaption></figure>${p.demo?'<div class="demo-note">Articol demonstrativ — text ilustrativ, nu relatarea unui eveniment real.</div>':''}`;
 }
 export function photoGallery(ctx,p) {
   const photos = p.gallery || [];
